@@ -1,0 +1,20 @@
+name = "Packing"
+version = "1.0.0"
+defaultTargets = ["Packing"]
+
+[leanOptions]
+maxHeartbeats = 1000000
+maxRecDepth = 4000
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+
+
+[[lean_lib]]
+name = "Packing"

@@ -1,0 +1,1176 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.28in,textheight=8.70in,headheight=16pt,headsep=14pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxmath}
+\usepackage[final]{microtype}
+\usepackage{booktabs,array,enumitem,xcolor,fancyhdr,caption}
+\definecolor{ink}{HTML}{173956}
+\definecolor{link}{HTML}{145276}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+ pdftitle={Finite horizons in pinwheel packing},
+ pdfauthor={Research project of Juan Camilo Osorio-Oviedo},
+ pdfsubject={A classification by potential and a compression law with remainders}}
+\urlstyle{same}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{3pt plus 2pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=6pt}
+\setlist{itemsep=2pt,topsep=5pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=2em}
+\setlist[itemize]{leftmargin=1.55em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Finite horizons in pinwheel packing}
+\fancyhead[R]{\small\color{ink}Research preprint}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+\widowpenalty=8500
+\clubpenalty=8500
+\allowdisplaybreaks[1]
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\D}{\mathrm D}
+\newcommand{\Pack}{\mathrm{Pack}}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\HH}{\tfrac{211}{252}}
+\newcommand{\sat}[1]{[#1]^{#1-1}}
+\newcommand{\pot}{\mathrm P}
+\newcommand{\rootA}{(2,3)}
+\newcommand{\rootB}{(3,4,4)}
+\newcommand{\rootC}{(3,4,7,9)}
+\newcommand{\bad}{\beta}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\pref}{\mathrm{pref}}
+\newcommand{\ts}{\textstyle}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\mref}[1]{\textup{(\ref{#1})}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\string:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\string:#1}}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\color{ink}\fontsize{22}{26}\selectfont\bfseries Finite horizons in pinwheel packing\par}
+\vspace{5pt}
+{\large Sharp density thresholds, exact lifetimes and compression\par}
+\vspace{12pt}
+{\normalsize Research project of Juan Camilo Osorio-Oviedo\par}
+\vspace{2pt}
+{\small 30 December 2026 \enspace\textperiodcentered\enspace Preprint awaiting human review\par}
+\end{center}
+
+\begin{abstract}
+A finite pinwheel packing must visit task \(i\) in every complete block of
+\(p_i\) consecutive days. We answer both parts of Jalan's Problem~4 for this
+endpoint convention. The least reciprocal density of a list that fails on \(N\)
+days is \(5/6+1/(N-2)\) for every \(N\ge7\). We determine all ties, all
+shorter horizons and the minimum density at every exact lifetime.
+A stronger classification uses the sum of all reciprocals except the
+smallest. Up to and including \(211/252\), the failing lists are precisely
+the strict extensions of three prefixes and 27 additional lists. We compute
+their lifetimes. We also give an exact compression identity when \(a-1\)
+tasks have period \(a\). With the quotient periods and remainders fixed,
+the lifetime is eventually affine in \(a\), with an explicit onset bound.
+The main results are formalized in Lean~4.
+\end{abstract}
+
+\section{The finite packing problem}\label{sec:intro}
+
+A list \(A=(p_1,\ldots,p_k)\) consists of positive integer periods. Equal
+entries denote distinct tasks. A packing of \(N\) days is a word on the
+task labels, with idles permitted, such that every contiguous subword of
+length \(p_i\) contains \(i\). Only blocks contained in the word count.
+A task with \(p_i>N\) is \emph{inactive}. Any idle can be filled arbitrarily
+when the list is nonempty. The empty list packs every horizon. Write
+\[
+ \D(A)=\sum_{i=1}^k\frac1{p_i},\qquad
+ \lambda(A)=\sup\{N\in\mathbb Z_{\ge0}:A\text{ packs }N\},\qquad
+ \bad(N)=\min_{\lambda(A)<N}\D(A).
+\]
+We call \(\D\) the density and \(\lambda\) the lifetime. A list
+\emph{fails} if its lifetime is finite.
+
+Jalan~\cite[Section~8, Problem~4]{J} asks for a compression identity and
+a stability form of the density theorem in pinwheel packing. The motivating
+covering problem imposes minimum separations between visits and requires
+all slots to be filled. In packing, the constraint is a maximum gap.
+The question leaves the endpoint convention open. We use the literal
+restriction of the usual block condition to a finite interval. This treats
+the two ends symmetrically and permits restriction to any subinterval.
+The \(k\)-Visits problem~\cite[Definition~4 in the preprint]{Visits}
+instead prescribes the number of visits per task and ends each task's
+obligations at its last required visit. Its results do not directly
+determine the thresholds here.
+
+\begin{theorem}[Window threshold]\label{thm:window}
+For \(N\ge7\),
+\[
+             \boxed{\displaystyle \bad(N)=\frac56+\frac1{N-2}}.
+\]
+Up to permutation the only minimizer is \((2,3,N-2)\), except that
+\((3,4,4,7)\) is also a minimizer at \(N=9\).
+Table~\ref{tab:short} gives the remaining values and all minimizers.
+\end{theorem}
+
+
+
+The two end days explain the shift by two. For the prefix \((2,3)\)
+every interior day is occupied by a prefix task. A new task of period
+\(N-2\) has a block avoiding both ends, whereas period \(N-1\) can use
+the ends for every \(N\ge7\). The main lower-bound problem is to rule out
+all competing lists, with no bound on their size or largest entry.
+\newpage
+\begin{table}[ht]
+\centering
+\caption{Minimum density of failure on the first six horizons.}
+\label{tab:short}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+\(N\)& \(\bad(N)\)& All minimizing lists\\
+\midrule
+1 & \(2\)& \((1,1)\)\\
+2 & \(3/2\)& \((1,2),\ (2,2,2)\)\\
+3 & \(4/3\)& \((1,3),\ (2,2,3),\ (3,3,3,3)\)\\
+4 & \(7/6\)& \((2,3,3)\)\\
+5 & \(7/6\)& \((2,3,3),\ (3,3,4,4)\)\\
+6 & \(31/30\)& \((2,3,5)\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{corollary}[Density at a prescribed lifetime]\label{cor:exact}
+For every \(L\ge0\) the minimum density of a list of lifetime exactly
+\(L\) is
+\[
+ \gamma(L)=
+ \begin{cases}
+ 16/15& L=6,\\
+ \bad(L+1)& L\ne 6 .
+ \end{cases}
+\]
+The minimizers are those for the window \(L+1\), except that the unique
+minimizers at \(L=4\) and \(L=6\) are \((3,3,4,4)\) and \((3,3,5,5)\),
+respectively, up to permutation.
+\end{corollary}
+\begin{proof}
+At each strict drop of \(\bad\), every minimizer at \(L+1\) must pack
+\(L\) days. The case \(L=0\) is immediate. At \(L=4\), the first of
+the two five-day minimizers already fails on four days, while
+\(\mathtt{CABD}\) packs the second. At \(L=6\) the unique seven-day
+minimizer fails on six days. The extra seven-day check in
+Section~\ref{sec:small} leaves only \((3,3,5,5)\) at or below \(16/15\)
+with lifetime six. Its six-day word is \(\mathtt{ACBADB}\).
+\end{proof}
+
+\begin{corollary}[Sharp survival]\label{cor:survival}
+Let \(A\) fail and put \(\varepsilon=\D(A)-5/6\). Then
+\(\varepsilon>0\). If \(\varepsilon<1/5\), then
+\[
+                     \lambda(A)\ \ge\ 1+\frac1{\varepsilon}.
+\]
+Equality is realized at every integer lifetime \(L\ge7\).
+Without any restriction on \(\varepsilon\) one has the sharp bound
+\(\lambda(A)\ge1/\varepsilon-6/7\).
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:window} at \(N=\lambda(A)+1\). The first seven
+thresholds are at least \(31/30\). For \(L\ge7\), the list \((2,3,L-1)\)
+fails on \(L+1\) days and has density strictly below \(\bad(L)\).
+For the unrestricted assertion the six short rows give the lower bounds
+\(-6/7,-1/2,0,0,1,0\) on \(\lambda-1/\varepsilon\).
+The first is attained by \((1,1)\).
+\end{proof}
+
+\begin{corollary}[Number of tasks]\label{cor:count}
+For a fixed window \(N\ge1\), the infimum of the densities of failures
+with exactly \(k\) tasks is \(+\infty\) for \(k\le1\), \(1+1/N\) for
+\(k=2\), and \(\bad(N)\) for \(k\ge3\). For \(k\ge3\) attainment occurs
+exactly when the list appears in Theorem~\ref{thm:window} with that length.
+For each \(k\ge2\) finite lifetimes are unbounded.
+\end{corollary}
+\begin{proof}
+Two tasks both of period at least two alternate forever. A period-one task
+excludes every other active task, so the optimal pair is \((1,N)\).
+Each row has a minimizer of length at most three. Append any needed number
+of periods tending to infinity. Finally \((1,p)\) lasts \(p-1\) days, and
+adding periods larger than \(p\) leaves this lifetime unchanged.
+\end{proof}
+
+
+\subsection{A classification near the threshold}
+
+Sort the periods in nondecreasing order. We use Kawamura's folding
+potential~\cite{K} as in Fujiwara, Gutowski, Ouchi and Wolff~\cite{FGOW},
+\[
+ \pot(A)=\sum_{i<k}\frac1{p_i}=\D(A)-\frac1{p_k}\quad(k\ge1),
+ \qquad \pot(\varnothing)=0,\qquad H=\frac{211}{252}=\frac56+\frac1{252}.
+\]
+Removing the smallest reciprocal is useful even when it is large compared
+with \(\D(A)-5/6\). For example, the list \((3,4,7,10,15)\) has
+\(\D=25/28\) and \(\pot<H\).
+
+\begin{theorem}[Classification by potential]\label{thm:class}
+Suppose \(\pot(A)\le H\). Then \(A\) fails if and only if one of the
+following holds.
+\begin{enumerate}
+\item Its sorted list starts with \(\rootA\), \(\rootB\) or \(\rootC\)
+and has at least one further task.
+\item It is one of the 27 lists in Table~\ref{tab:rows}.
+\end{enumerate}
+Table~\ref{tab:rows} and Theorem~\ref{thm:ends} determine the exact
+lifetime of every failing list in this region.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{The 27 additional lists. Append the integer \(p\) in the stated
+range. The lifetimes are in order of increasing \(p\).}
+\label{tab:rows}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+Prefix & Range of \(p\) & Lifetimes\\
+\midrule
+\((3,4,5)\)       & \(5\)--\(7\)   & \(11,19,19\)\\
+\((3,4,7,10)\)    & \(10\)--\(15\) & \(19,31,33,33,33,33\)\\
+\((3,5,6,8)\)     & \(8\)--\(11\)  & \(19,31,31,31\)\\
+\((3,5,7,7)\)     & \(7\)--\(8\)   & \(14,23\)\\
+\((3,7,8,8,9)\)   & \(9\)--\(10\)  & \(48,62\)\\
+\((4,5,5,6)\)     & \(6\)--\(9\)   & \(15,19,25,25\)\\
+\((4,5,7,8,9)\)   & \(9\)--\(11\)  & \(48,62,62\)\\
+\((5,5,6,7,8)\)   & \(8\)--\(9\)   & \(41,53\)\\
+\((5,6,6,7,7)\)   & \(7\)          & \(24\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{corollary}[Two sharp cutoffs]\label{cor:rect}
+If \(\pot(A)< H\) and \(\D(A)<25/28\), the only failures are strict
+extensions of \(\rootA\) or \(\rootB\). Each strict inequality is necessary.
+\end{corollary}
+\begin{proof}
+The third prefix has density \(H\). In Table~\ref{tab:rows}, density
+decreases along each row. Comparing the nine right endpoints gives
+\(25/28\) uniquely at \((3,4,7,10,15)\). This list shows why the density
+inequality is strict. For the potential inequality append an arbitrarily
+large period to \(\rootC\).
+\end{proof}
+
+\subsection{Relation to prior work}
+
+Kawamura~\cite[Theorem~1]{K} proved the long-standing \(5/6\) density
+conjecture for integer periods. The sharp two-prefix isolation radius
+\(1/252\) for \emph{density}, and the obstruction to a free central day
+for \(\rootC\), are due to the public pinwheel-scheduling project
+\cite{T}. In particular, every failure of density at most \(H\) already
+had to start with \(\rootA\) or \(\rootB\). The distinction between
+\(\D\le H\) and \(\pot\le H\) is essential here. For a window of length
+\(N\), deleting one active period saves at least \(1/N\), precisely the
+scale on which the failure threshold changes.
+
+We use the folding method and periodic words of~\cite{FGOW,Library}.
+Their general potential bound \(5/6\) from dimension eight on falls short
+of \(H\). Their stronger bound for minimum period four covers the
+nine-dimensional case we need. Our additional restriction on the demands
+created by folds allows us to raise the cutoff in the remaining regions
+and handle every integer dimension. All periodic words are checked again.
+The proofs of the classification, compression and threshold results
+use no scheduling theorem as an assumption.
+
+Section~\ref{sec:compress} gives the compression identity independently
+of these density arguments. Section~\ref{sec:scaling} quantifies the effect
+of remainders. Sections~\ref{sec:fold} and~\ref{sec:times} prove the
+classification. Section~\ref{sec:window} applies it to finite windows.
+Section~\ref{sec:linear} gives an additional consequence using a
+published reduction for constructing short periodic schedules.
+
+
+\section{An exact compression identity}\label{sec:compress}
+
+It is useful to recall the finite state test for the perpetual problem
+\cite[State Transition Graphs]{K}. Start each task's age at zero.
+On each day, reset the chosen age to zero, increase every other age by
+one, and reject any state with age at least the corresponding period.
+An idle increases all ages. The age is the length of the current suffix
+without the task. Consequently a word is valid exactly when its entire
+state path is legal. For a list of positive periods there are
+\(M=\prod_i p_i\) possible states. A word of length \(M\) repeats a
+state, counting the initial one. Repeating the intervening segment on
+\(\mathbb Z\) gives a packing, since a missing required block would make
+some age reach its period. Thus arbitrary finite packability, a packing
+on \(\mathbb Z\), and a periodic packing are equivalent. This also gives
+a finite stopping rule for all lifetime calculations below.
+
+Fix \(a\ge2\) and an arbitrary tail \(C=(p_1,\ldots,p_m)\).
+Write \(A=[a]^{a-1}+C\) for the union of \(C\) with \(a-1\)
+new tasks of period \(a\). Put \(Q=(\lfloor p_i/a\rfloor)_{i=1}^m\).
+Let \(h\) be the first failing length of \(Q\), with \(h=\infty\) for a
+perpetual packing. For this auxiliary definition only, set \(h=0\) if
+any entry of \(Q\) is zero.
+
+\begin{lemma}[Marked slots]\label{lem:marks}
+For \(N\ge a\), a packing of \(A\) exists precisely when the tail can be
+packed using marked slots whose successive distances are at least \(a\).
+If there are \(k\) such slots and \(h<\infty\), then \(k\le h+1\).
+\end{lemma}
+\begin{proof}
+Every \(a\)-block contains the \(a-1\) new tasks, so at most one slot
+belongs to the tail. Any two positions at distance less than \(a\)
+are contained in some \(a\)-block of the horizon. Conversely, assign
+the nonmarked slots to the new tasks in cyclic order. Each \(a\)-block
+sees at least \(a-1\) consecutive terms of that cycle.
+
+Suppose \(k\ge2\). Delete the first and last marks and retain the other
+labels in order, closing all gaps. For \(q_i=\lfloor p_i/a\rfloor>0\),
+take any \(q_i\) consecutive retained labels. Between the two marks immediately
+outside them lie at least \(a(q_i+1)-1\ge p_i\) days. The only tail labels
+there are the chosen ones, so they include \(i\). If \(q_i=0\), the
+open interval between any two consecutive marks would contain at least
+\(a-1\ge p_i\) days without \(i\), a contradiction. This proves the bound.
+\end{proof}
+
+For a word \(w=w_1\cdots w_k\) on the \(m\) tail labels, use two extra
+indices \(0,k+1\) as simultaneous occurrences of every label. Define the
+baseline positions
+\[
+ b_0=0,\qquad b_j=1+a(j-1)\quad(1\le j\le k),\qquad
+ b_{k+1}=\begin{cases}1&k=0,\\2+a(k-1)&k>0.\end{cases}
+\]
+For every label \(i\) and every pair \(\ell,r\) of consecutive occurrences
+of \(i\), including its two extra occurrences, form the interval
+\((\ell,r]\) of integer indices with capacity
+\[
+                 s_{\ell r i}=p_i-(b_r-b_\ell).
+\]
+An absent label contributes one interval \((0,k+1]\).
+Call the word \emph{admissible} if all capacities are nonnegative.
+When \(m>0\) each index is covered. Compute
+\begin{equation}\label{eq:rec}
+ d_0=0,\qquad
+ d_j=\min_{\ell<j\le r}\{d_\ell+s_{\ell r i}\}
+       \quad(1\le j\le k+1),
+ \qquad F_a(w)=b_{k+1}-1+d_{k+1},
+\end{equation}
+where the minimum uses the intervals just constructed.
+
+\begin{theorem}[Boundary compression]\label{thm:compress}
+The list \(A\) packs perpetually if and only if \(h=\infty\).
+If \(h<\infty\), then
+\begin{equation}\label{eq:identity}
+ \boxed{\displaystyle
+ \lambda(A)=\max\left\{
+  \min\{a-1,\lambda(C)\},\
+  \max_{\substack{w\ \mathrm{admissible}\\ |w|\le h+1}}F_a(w)
+                    \right\}.}
+\end{equation}
+\end{theorem}
+\begin{proof}
+We first show that \(F_a(w)\) is the largest length realized with those
+marks at distances at least \(a\). With positions \(t_1<\cdots<t_k\) for the marks, put \(t_0=0\) and
+\(t_{k+1}=N+1\). The complete-block condition for a tail task is precisely
+\(t_r-t_\ell\le p_i\) for every consecutive pair of its occurrences,
+including the extra indices. Indeed, the intervening run contains
+\(t_r-t_\ell-1\) days without that task. The offsets \(x_j=t_j-b_j\)
+must therefore satisfy
+\[
+ 0=x_0\le x_1\le\cdots\le x_{k+1},\qquad
+ x_r-x_\ell\le s_{\ell r i}.
+\]
+This forces admissibility. Conversely these inequalities give exactly
+the permitted positions, including both ends.
+
+Induction in \eqref{eq:rec} gives \(x_j\le d_j\), since each interval
+covering \(j\) gives \(x_j\le x_r\le x_\ell+s_{\ell r i}\).
+The sequence \(d\) itself satisfies the constraints. Every term in the
+minimum for \(d_{j+1}\) either appeared for \(d_j\) or starts at \(j\)
+and has nonnegative capacity. Thus \(d_{j+1}\ge d_j\).
+Each interval is among the choices at its own right endpoint, which
+gives the upper constraint there. Taking \(t_j=b_j+d_j\) proves optimality.
+
+Below \(a\) days the new tasks have no requirements. At and above \(a\)
+Lemma~\ref{lem:marks} applies. Its cyclic filling also works for shorter
+words. The empty marked word is admissible, and \(h<\infty\) implies
+\(m>0\), so all maxima in \eqref{eq:identity} are over finite values.
+If \(h=\infty\), place a perpetual packing of \(Q\) at the multiples
+of \(a\) and fill the other slots cyclically. Every \(p_i\)-block
+contains at least \(\lfloor p_i/a\rfloor\) consecutive multiples.
+The empty tail is included in this construction.
+\end{proof}
+
+The recursion has a second interpretation which will be useful below. The least total capacity of
+intervals covering the indices \(1,\ldots,j\) equals \(d_j\).
+A last interval covering \(j\) leaves the indices through its left
+endpoint to be covered by the remaining intervals. Conversely an optimal
+cover of that prefix and the selected interval suffice. This also yields
+a short upper-bound certificate for a prescribed order of marks.
+
+\begin{corollary}[Divisibility]\label{cor:mult}
+If every tail period is divisible by \(a\), then
+\(\lambda(A)=a\lambda(Q)+a-1\), with the usual infinite convention.
+For arbitrary periods with \(h\ge1\) finite, \(\lambda(A)\ge ah-1\).
+\end{corollary}
+\begin{proof}
+A packing of \(Q\) of length \(h-1\) fits at the positive multiples of
+\(a\) in \(ah-1\) days. Each tail block contains enough consecutive
+multiples. For the reverse implication under divisibility, partition
+\(ah\) days into \(h\) whole blocks of length \(a\). Record each block's
+tail label or an idle. Every \(q_i\) consecutive blocks then contain
+\(i\), contradicting the definition of \(h\).
+\end{proof}
+
+\paragraph{Why the endpoints and the internal gaps matter.}
+Jalan's covering identity~\cite[Theorem~3.1]{J} depends only on \(a\)
+and the lifetime of a rounded list. For packing, even the two rounded
+lists together lose information. Take \(C=(p,p)\) with \(a<p<2a\).
+The floor and ceiling lists are always \((1,1)\) and \((2,2)\).
+Here \(h=1\), so at most two marks can occur on a long window.
+With fewer than two distinct marks the horizon is at most \(p-1\).
+With two distinct marks the later is at most \(p\), and the earlier
+is at most \(p-a\). Taking the positions \(p-a,p\) realizes
+\[
+                       \lambda(A)=2p-a-1.
+\]
+Thus the lifetimes at \(p=a+1\) and \(p=2a-1\) differ by \(2a-4\).
+At \(a=3\) the values are \(4\) and \(6\).
+
+Even one fixed residue class need not suffice. With \(a=3\) and
+\(C=(5,11)\), fourteen days are possible with the period-eleven task
+at \(2,13\) and the period-five task at \(5,10\).
+On a single residue class the successive period-five visits would be
+exactly three days apart. They begin by day \(5\) and end no earlier
+than day \(10\). Thus all period-eleven visits would be at or before
+day \(2\) or at or after day \(13\). Both sides would be necessary,
+yet the gap between them would be at least \(11\) and divisible by
+three, hence greater than \(11\).
+
+
+\section{Changing the common period}\label{sec:scaling}
+
+The remainders in compression can affect both endpoints and internal
+gaps. We now vary the common period while retaining these remainders.
+Fix a positive list \(Q=(q_i)\) that first fails at \(h\), and fix
+nonnegative integers \(R_i\). For any integer \(a\ge2\) with
+\(a>\rho=\max_i R_i\), set
+\[
+ A_a=[a]^{a-1}+(a q_i+R_i)_i,\qquad L_a=1+\lambda(A_a).
+\]
+
+\begin{theorem}[Remainder law]\label{thm:scale}
+The sequence \(L_a/a\) is nonincreasing on the allowed integers, and
+\[
+                 ah\le L_a\le ah+(h+2)\rho.
+\]
+There is an integer \(E=E(Q,R)\), with \(0\le E\le(h+2)\rho\), such that
+\[
+                 L_a=ah+E\qquad\text{whenever }a\ge(h+2)\rho
+\]
+within this domain.
+\end{theorem}
+
+\begin{proof}
+Fix a word of length \(k\le h+1\) and write \(K=k+1\).
+Split the baseline as \(b_j=aU_j+V_j\). In the increments of \(U\) put
+one for each gap between two real marks and zero at the ends. The
+increments of \(V\) are the complementary zeros and ones. For \(k=0\)
+there is just one end gap. For an interval \(I=(\ell,r]\) of label \(i\)
+write \(\Delta_I U=U_r-U_\ell\), and similarly for \(V\). Put
+\[
+         c_I=q_i-\Delta_I U,\qquad s_I=a c_I+R_i-\Delta_I V.
+\]
+Since \(0\le\Delta_I V\le2\), the condition \(s_I\ge0\) is equivalent
+to \(c_I>0\) or \(c_I=0\) and \(R_i\ge\Delta_I V\).
+In particular, admissibility is independent of the allowed scale \(a\).
+
+For an admissible word, let \(\mathcal C\) range over the inclusion-minimal
+covers of \(1,\ldots,K\) by its intervals. Every such cover has at most
+\(K\) members, since each member has a point belonging to no other.
+The first and last points are each covered exactly once, since two
+intervals meeting the same extreme point are nested.
+Thus \(\sum_{I\in\mathcal C}\Delta_I V=V_K\). The cover interpretation
+of \eqref{eq:rec} gives
+\begin{align}
+ F_a(w)+1
+  &=\min_{\mathcal C}\{a S_{\mathcal C}+T_{\mathcal C}\},\label{eq:lines}\\
+ S_{\mathcal C}&=U_K+\sum_{I\in\mathcal C}c_I,\qquad
+ T_{\mathcal C}=\sum_{I\in\mathcal C}R_{i(I)}.\notag
+\end{align}
+All coefficients are nonnegative integers and \(T_{\mathcal C}\le(h+2)\rho\).
+The empty marked word already gives at least \(a-1\) days, so \(L_a\)
+is the maximum of the expressions in \eqref{eq:lines}. Dividing by \(a\)
+proves monotonicity.
+
+We claim that \(S(w)=\min_{\mathcal C} S_{\mathcal C}\le h\).
+Use the recurrence \eqref{eq:rec} with costs \(c_I\) in place of \(s_I\).
+For the resulting offsets \(z\), set \(u_j=U_j+z_j\). Then
+\(u_0=0\), \(u_K=S(w)\), and \(u_r-u_\ell\le q_i\) for every interval
+of \(i\). Real marks are strictly increasing, though the first or last
+can coincide with a sentinel. If \(S(w)>0\), retain the marks at
+positions \(1,\ldots,S(w)-1\), leaving any holes idle. A mark lost
+at a sentinel is replaced by that sentinel for its label. All successive
+gaps for label \(i\) remain at most \(q_i\). Hence \(Q\) packs
+\(S(w)-1\) days, proving the claim. The case \(S(w)=0\) is immediate.
+
+Choosing a minimum-slope cover now gives the upper bound. The lower
+bound follows by lifting an \((h-1)\)-day packing as in
+Corollary~\ref{cor:mult}. In particular some word has \(S(w)=h\),
+since otherwise the upper bound would be \((h-1)a+(h+2)\rho\)
+even for arbitrarily large \(a\).
+When \(a\ge(h+2)\rho\), words with \(S(w)<h\) give at most \(ah\).
+For any word with \(S(w)=h\), a cover of larger slope costs at least
+\(ah+a\), while a cover of slope \(h\) costs at most \(ah+(h+2)\rho\).
+Thus the constant is given explicitly by
+\[
+        E=\max_{w:\,S(w)=h}\ \min_{\mathcal C:\,S_{\mathcal C}=h}
+                  T_{\mathcal C},
+\]
+where the maximum uses the same admissible words as above.
+\end{proof}
+
+
+\section{The potential cutoff}\label{sec:fold}
+
+We prove that a list with \(\pot\le H\) outside the two classes of
+Theorem~\ref{thm:class} has a perpetual packing. The converse, with the
+exact lifetimes, follows in Section~\ref{sec:times}. The proof uses finite
+certificates at two points. We give the rules that verify them, including
+the coverage of the unbounded domains.
+
+\subsection{Integer lists of length at most eight}
+
+Lists of length zero or one pack perpetually. For \(2\le k\le8\) the
+potential bound excludes period one. The root box for length \(k\)
+therefore has bounds \(2\le p_i\le\infty\), with the upper value
+meaning that there is no upper bound. At an internal node, split at an
+integer \(m\) on coordinate \(i\). On the branch \(p_i\le m\), lower
+the upper bounds of all coordinates through \(i\) to at most \(m\).
+On the branch \(p_i\ge m+1\), raise the lower bounds from \(i\) onwards
+to at least \(m+1\). These updates preserve every sorted list sent to
+the branch. For bounds \(l,u\) the verifier accepts the following leaves.
+\begin{enumerate}
+\item The lower estimate \(\sum_{i<k}1/u_i\) exceeds \(H\),
+with \(1/\infty=0\).
+\item A periodic word has maximum cyclic gap at most \(l_i\) on each
+label \(i\). It packs every list in this box.
+\item A strict prefix from Theorem~\ref{thm:class} is fixed by the bounds.
+\item The length and all but the last period are fixed as in a row of
+Table~\ref{tab:rows}, and the last upper bound is at most that row's
+maximum. Sortedness supplies its minimum.
+\end{enumerate}
+The seven trees in \code{integers.json} have 15,512 cuts and, respectively,
+7,411, 8,066, 25 and 17 leaves of these types. The 1,435 periodic words
+use 63,186 slots in all. This proves the required implication through
+length eight. In particular the finiteness of the calculation does not
+rely on truncating any large period.
+
+\subsection{Which demands can a fold create?}
+
+Use a positive rational demand \(x\) for a task that must appear at least
+\(\lfloor Lx\rfloor\) times in each block of \(L\) days, for every
+\(L\ge1\). A period \(p\) is equivalent to demand \(1/p\), by splitting
+a block into disjoint \(p\)-blocks and a remainder. Sort the demands in
+decreasing order, allowing ties, and again write \(\pot\) for their sum
+less the smallest. The following fold and potential comparison use
+\cite[Lemmas~7--10]{FGOW}.
+
+\begin{lemma}\label{lem:fold}
+Replace the two smallest demands \(x\ge y\) by \(2x\) and sort again.
+A packing of the result gives a packing before the fold. The potential
+does not increase. During any sequence of these folds starting from
+integer periods, every demand greater than twice the current minimum
+is the reciprocal of an integer.
+\end{lemma}
+\begin{proof}
+Assign the occurrences of the new task alternately to its two children.
+Each receives at least \(\lfloor\lfloor2Lx\rfloor/2\rfloor=\lfloor Lx\rfloor\)
+visits in every block. The total demand rises by \(x-y\). The minimum
+rises from \(y\) to at least \(x\), proving the potential comparison.
+At creation the new demand is at most twice the updated minimum. All
+later minima are at least as large, so a demand violating this bound
+must be an untouched original entry.
+\end{proof}
+
+Suppose \(k\ge9\). When the minimum period is two or three, fold down to
+length eight. Otherwise stop at length nine. Before every fold there are
+\(j\ge9\) demands, so \(x\le H/(j-1)\) and
+\[
+                   2x\le 2H/8 < 21/100 .
+\]
+In particular a demand at least \(1/4\) cannot be consumed or created.
+If the list has no strict prefix from the theorem, we obtain one of the
+following regions, with the invariant of Lemma~\ref{lem:fold}.
+\[
+\begin{array}{ccl}
+\toprule
+\text{Length}&\text{Fixed initial demands}&\text{Upper bound on the rest}\\
+\midrule
+8&1/2&1/4\\
+8&1/3,\ 1/3&1/3\\
+8&1/3,\ 1/4&21/100\\
+8&1/3&21/100\\
+9&\text{none}&1/4\\
+\bottomrule
+\end{array}
+\]
+Indeed, the potential excludes a period one and the pair \((2,2)\).
+A period two excludes a following three by the prefix condition.
+After \(3,4\) a further four is excluded in the same way. In the last two eight-dimensional cases every original period after
+the specified prefix is at least five.
+This is the only point at which we need to distinguish the initial
+integer cases in high dimension.
+
+\subsection{Covering the five regions}\label{sec:five}
+
+Write the final vector as \(x_1\ge\cdots\ge x_k>0\). We describe a
+finite proof that every vector in the five regions with
+\(\sum_{i<k}x_i\le H\) and the invariant in Lemma~\ref{lem:fold} packs.
+The data are in \code{cover.json}.
+
+\paragraph{Periodic words.}
+For every coordinate a word advertises an upper cutoff \(u/v\), accepting
+\(x_i\le u/v\) at a closed cutoff or \(x_i<u/v\) at an open one.
+For a visit-pair check, also described in~\cite[Section~9]{Linear},
+let \(T\) be the length of the cycle, and \(c>0\) the number
+of visits to this label. Require \(uT\le vc\).
+For every visit and its \(m\)-th successor, \(1\le m\le c\), let \(d\)
+be the distance between the two on the repeated cycle. Check
+\begin{equation}\label{eq:pairs}
+ \begin{array}{ll}
+  u(d-1)<mv &\text{at a closed cutoff},\\
+  u(d-1)\le mv &\text{at an open cutoff}.
+ \end{array}
+\end{equation}
+The mean inequality extends the check to all \(m\) by adding turns.
+A block with \(m-1\) visits lies strictly between two such visits and has
+length at most \(d-1\). Its length times the accepted demand is less
+than \(m\), as required. This accounts also for blocks with no visits.
+
+\paragraph{Coverage.}
+Since \(x_k\le x_{k-1}\), replace the last two cutoffs of each word by
+their more restrictive one on \(x_{k-1}\), preferring open at equality.
+Now only the first \(k-1\) coordinates have to be considered.
+Partition \(0<x_{k-1}\le1/8\) into adjoining bands
+\(L<x_{k-1}\le R\). They suffice because \((k-1)x_{k-1}\le H\).
+In a band, each free coordinate is initially \(>L\), the fixed coordinates
+have their stated values, and the region bounds and \(x_{k-1}\le R\)
+supply the upper bounds.
+
+Each node proposes one checked word. If it fails to admit the vector,
+at least one cutoff is violated. Branch on every possible violated
+coordinate \(i\). In a run of identical cutoffs the first coordinate
+suffices by sortedness. A closed cutoff \(q\) imposes \(x_i>q\) on
+this branch, an open one imposes \(x_i\ge q\). The decisive refinement is
+\[
+  \text{if this condition implies } x_i>2R,\quad
+                       x_i=1/p\quad\text{for some integer }p\ge1.
+\]
+Indeed, \(x_k\le R\). For \(q=u/v\), the largest possible \(p\) is
+\(\lfloor(v-1)/u\rfloor\) in the strict case and \(\lfloor v/u\rfloor\)
+otherwise. Zero rules out the branch. For a positive answer replace the
+condition by the closed lower bound given by its reciprocal.
+
+Discard any condition incompatible with the coordinate's upper bound.
+Otherwise impose it on all coordinates through \(i\), taking the stronger
+of each old and new lower bound, with strictness winning ties. If the
+sum of the lower bounds exceeds \(H\), or equals \(H\) with at least one
+strict summand, discard the branch. Every other branch must have a child
+that verifies recursively. Thus a vector missed by all proposed words
+would have a successor at every node of a finite tree, an impossibility.
+The branches need not be disjoint.
+
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\(k\)& Bands & Nodes & Words & Slots & Longest word\\
+\midrule
+8 & 40 & 791 & 267 & 15,575 & 468\\
+9 & 13 & 23,110 & 2,754 & 198,455 & 1,008\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two dimensions together require 3,841,360 visit-pair checks in
+\eqref{eq:pairs}. The nine-dimensional region is already covered by
+the stronger minimum-period-four result of~\cite[Table~1]{FGOW}.
+Including the data for it permits a self-contained verification.
+
+\paragraph{Where the catalogue falls short.}
+The periodic words in this calculation come from the public
+catalogue~\cite{Library} except for seven eight-letter words. For example,
+\[
+                         (3,4,10,12,15,504,504,504)
+\]
+has potential exactly \(H\). None of the 5,581 eight-letter words in the
+pinned file \code{combined.txt} packs it, even after relabeling. This
+finite comparison is reproduced by \code{compare\_library.py}, which
+matches sorted maximum gaps against sorted periods. Such a matching is
+possible exactly when all sorted gaps fit, by exchanging inverted pairs.
+One of the added words, of length 428, has cyclic maximum gaps
+\((3,4,10,12,15,45,88,88)\). The comparison concerns this specific file
+and does not assert a lower bound on the length of a packing.
+The checked region cover and Lemma~\ref{lem:fold} complete the proof
+that every list outside the classification packs.
+
+
+\section{Exact lifetimes below the potential cutoff}\label{sec:times}
+
+The three prefixes have a common local obstruction. A day is \emph{free}
+for a prefix if it is not used by any of its tasks. Number days from one.
+
+\begin{lemma}[Free days]\label{lem:ends}
+Assign \(b=1,2,5\) to \(B=\rootA,\rootB,\rootC\), respectively.
+Every free day in a packing of \(B\) lies among the first \(b\) or last
+\(b\) days. For \(b=1,2\) and \(N\ge4\) there is at most one free day at
+each end.
+\end{lemma}
+\begin{proof}
+It suffices to exclude a free central day in a word of length \(2b+1\).
+For each task \(i\), measure its nearest distances \(d_i,e_i\) to the left
+and right of the centre, using \(b+1\) if missing. The gap condition,
+including the two fictitious end visits, gives \(d_i+e_i\le p_i\).
+For the first two prefixes the distances on each side sum to at least
+\(1+2\) and \(1+2+3\), respectively, exceeding half the sum of the
+periods in either case.
+
+We include a direct proof for \(\rootC\), whose central obstruction is
+also used in~\cite{T}. Write \(A,B',C,D\) for its four labels, in order.
+The two distances to \(A\) are \(1,1\) or, after reflection, \(1,2\).
+In the first case the distances to \(B'\) must both be two. Those to
+\(C\) are at least three and hence at most four. On either side a second
+\(A\) is needed by distance four. Thus \(D\) has distance at least five
+on both sides, which is impossible.
+
+In the second case the right side starts \(B',A\) when read outwards,
+and \(B'\) has left distance at most three. On the right both \(B'\)
+and \(A\) must repeat by distance five, leaving room for at most one
+other label. That label must be \(C\), since its left distance is at least
+two. So \(D\) must occur on the left by distance three. The first four
+positions on the left now contain two \(A\)'s, a \(B'\) and a \(D\).
+This places \(C\) at distances at least five and three, again impossible.
+
+Finally every four-block for \(\rootB\) contains its three tasks, which
+leaves at most one free day in either end pair. The assertion for
+\(\rootA\) is immediate.
+\end{proof}
+
+\begin{theorem}[Lifetimes of strict extensions]\label{thm:ends}
+Let \(B\) and \(b\) be as in Lemma~\ref{lem:ends}. Append a nonempty
+sorted tail beginning with \(p\ge\max B\).
+\begin{enumerate}
+\item For one additional task the lifetime is \(p+2b-1\), with the
+following exceptions.
+\[
+\begin{array}{@{}lcl@{}}
+\toprule
+ B&p&\lambda\text{ in the same order}\\
+\midrule
+ \rootA&3,5&3,5\\
+ \rootB&4,6,7&5,8,8\\
+ \rootC&9,13,14,15&14,21,21,21\\
+\bottomrule
+\end{array}
+\]
+\item For at least two additional tasks and \(\pot\le H\), necessarily
+\(b\le2\) and \(p\ge252\). Write \(q,r\) for the next two periods,
+with \(r=\infty\) if the tail has length two. The lifetime is
+\begin{equation}\label{eq:multi}
+   \max\big\{\min(p+b-1,r-1),\ \min(p+2b-1,q-1)\big\}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+A \(p\)-block starting on day \(b+1\) has no free day if \(N\ge p+2b\).
+This gives the common upper bound. For long words both ends can be used
+simultaneously. More precisely, for \(N\ge7,11,25\), respectively, the
+prefix has a packing with days \(b,N-b+1\) free. Table~\ref{tab:loops}
+gives the words.
+
+\begin{table}[ht]
+\centering
+\caption{Two free days at prescribed positions. The labels \(A,B,C,D\)
+follow the order of the periods. Each \(X\) is free. Repeat the parenthesized
+part any nonnegative number of times.}
+\label{tab:loops}
+\small
+\begin{tabular}{@{}ccl@{}}
+\toprule
+Prefix & Base length & Pattern\\
+\midrule
+\(\rootA\) & 7 & \code{XABABA(BA)X}\\
+ & 8 & \code{XABAABA(BA)X}\\
+\addlinespace[2pt]
+\(\rootB\) & 11 & \code{BXACBABCA(BCA)XB}\\
+ & 12 & \code{BXACBAACBA(CBA)XC}\\
+ & 13 & \code{BXACBACABCA(BCA)XB}\\
+\addlinespace[2pt]
+\(\rootC\) & 25 & \code{ADABXACBABDACBADABCA(BDABCA)XBAAD}\\
+ & 26 & \code{ADABXACBAADBACABDABCA(BDABCA)XBAAD}\\
+ & 27 & \code{ADABXACBAADBACABADABCA(BDABCA)XBAAD}\\
+ & 28 & \code{ADABXACBAADBACABABDACBA(BDACBA)XBACD}\\
+ & 29 & \code{ADABXACBAADBACABCADBABCA(DBABCA)XBADA}\\
+ & 30 & \code{ADABXACBADABCABDACBADABCA(BDABCA)XBAAD}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Here are explicit checks for using the table at unbounded lengths.
+For a row \(u(w)v\), check \(uv\) and \(uw\) by the age rule of
+Section~\ref{sec:compress}. In every row the ages after \(uw\) are at
+most the ages after \(u\), coordinate by coordinate. These tests only
+require the positions of the last occurrence of each label for the
+comparison, and the consecutive gaps for validity. Every transition is
+monotone in the initial ages. Thus \(uw^tv\) is valid for every \(t\ge0\).
+The base lengths run through complete residue systems modulo \(2,3,6\)
+respectively, starting at the indicated minima. The ending \(v\) always
+has length \(b\) and starts with \(X\).
+
+For a single tail task take \(N=p+2b-1\) and use both free days.
+Their separation is exactly \(p\), and the first and last gaps to the
+fictitious visits are \(b\). The remaining values are \(p=3,\ldots,5\),
+\(4,\ldots,7\) and \(9,\ldots,15\) in the three cases. The finite check
+below gives their lifetimes, including each exception in the statement.
+
+For multiple tasks, \(\pot\) includes the whole prefix and \(1/p\).
+This excludes \(\rootC\) and forces \(1/p\le H-5/6=1/252\).
+In particular both proposed lengths in \eqref{eq:multi} are large
+enough for Table~\ref{tab:loops}. At the first length \(N\le p+b-1\),
+either free day by itself hits every \(p\)-block. Assign one to each
+of the first two tasks. All further tasks are inactive. At the second
+length only the first task can be active. Give it both days, at distance
+at most \(p\) and at distance \(b\) from the corresponding endpoints
+\(0,N+1\).
+
+Conversely, consider a packing longer than both proposed lengths.
+There are at most two free days, so \(N<r\). Hence \(N\ge p+b\).
+The first \(p\)-block then misses the last \(b\) days and the last
+\(p\)-block misses the first \(b\). The first task must use both ends,
+forcing \(N<q\). Together with \(N<p+2b\) this contradicts the
+second length in \eqref{eq:multi}.
+\end{proof}
+
+\paragraph{Checking the 41 finite lifetimes.}
+For the 14 short extensions just described and the 27 lists of
+Table~\ref{tab:rows}, \code{finite\_words.json} gives a word of the
+asserted length for each list, totalling 1,043 slots. Inspect every
+required block in each word. For the upper bound form the set of all
+reachable age vectors at each step, starting with the zero vector.
+Take every label and the idle transition and discard precisely the unsafe
+vectors. By induction these are exactly the reachable legal states.
+In each case the first empty set is on the next day after the supplied
+word. The unpruned check counts 725,543 pairs of a day and a reachable
+state, including day zero.
+
+The formal proof uses a separate certificate of impossibility, with
+20,605 nodes in all. A node \((s,h)\) rules out a legal path of \(h\)
+further steps from any current ages at least \(s\). Either \(s\) is
+already unsafe, or for each task the successor of \(s\) dominates the
+state of an earlier node of smaller height. This implies the claim by
+induction, since a step from larger ages can only give larger ages
+under the same choice. An idle gives ages at least as large as any
+task choice. At the root the lower bounds are zero and the height is
+at most one more than the displayed length. This gives the upper bound
+without relying on an implementation of exhaustive search.
+
+The lemma rules out perpetual packings of all strict extensions.
+The finite checks rule out the other 27 lists. This completes the
+proof of Theorem~\ref{thm:class}.
+
+
+\section{Failure on a prescribed window}\label{sec:window}
+
+Call a list \emph{active} at \(N\) if every period is at most \(N\).
+Removing all other entries preserves packability on that window, since
+one may replace their visits by idles. We first give a rule for an entire
+density range above the threshold.
+
+\begin{corollary}[Active lists]\label{cor:band}
+Let \(N\ge19\) and let \(A\) be active with \(\D(A)\le H+1/N\).
+It fails to pack \(N\) days precisely when it starts, after sorting,
+with \(\rootA\) or \(\rootB\) and its nonempty tail satisfies the
+corresponding test below. Use \(b=1,2\) for these prefixes and write
+\(p\) for the first tail period.
+\[
+\begin{array}{@{}lc@{}}
+\toprule
+\text{Tail length}&\text{Test for failure}\\
+\midrule
+1 & p+2b\le N\\
+2 & p+b\le N\\
+3\text{ or more} & \text{always}\\
+\bottomrule
+\end{array}
+\]
+\end{corollary}
+\begin{proof}
+For a nonempty list, activity gives \(\pot\le H\), and
+\(\D\le H+1/19<25/28\). This excludes Table~\ref{tab:rows}. A strict
+extension of \(\rootC\) can only have one further task of period \(N\),
+and packs \(N\) days by Theorem~\ref{thm:ends}. For either remaining
+prefix the first tail period satisfies \(1/p\le1/252+1/19<1/17\).
+The one-task formula therefore has no exception. In the two-task case
+\(q\le N\) and \(r=\infty\) in \eqref{eq:multi}, leaving exactly the
+second test. With at least three tasks \(q,r\le N\), so both terms of
+the maximum are below \(N\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:window} for \(N\ge25\)]
+Suppose a list fails on \(N\) days and has density at most
+\(5/6+1/(N-2)\). Remove inactive entries. Since
+\[
+          \frac1{N-2}-\frac1N=\frac2{N(N-2)}
+                         \le\frac2{575}<\frac1{252},
+\]
+Corollary~\ref{cor:band} applies. Either prefix has density \(5/6\).
+Two or more active tail tasks would contribute at least \(2/N>1/(N-2)\).
+Thus the tail consists of just one period \(p\ge N-2\).
+Failure requires \(p+2b\le N\), forcing \(b=1\) and \(p=N-2\).
+This list uses the whole budget, ruling out deleted entries, and the
+same test proves that it fails.
+\end{proof}
+\subsection{All horizons through 24}\label{sec:small}
+
+We give full coverage details so that schedule search need not be trusted.
+The file \code{windows.json} contains the partitions described below.
+The companion program \code{check.py} verifies them using integer and
+rational arithmetic. These calculations concern only small horizons.
+
+\begin{lemma}\label{lem:small}
+For \(1\le N\le24\) the threshold and all minimizers are exactly those of
+Theorem~\ref{thm:window}.
+\end{lemma}
+\begin{proof}
+Fix \(N\) and write \(b\) for the asserted threshold.
+After replacing inactive visits by idles, a failure with density
+at most \(b\) can be assumed to satisfy
+\[
+       1\le p_1\le\cdots\le p_k\le N,\qquad 1\le k\le\lfloor Nb\rfloor .
+\]
+Indeed, every remaining period contributes at least \(1/N\). Sorting
+merely permutes labels. Empty lists pack trivially.
+
+For every such length \(k\), start with bounds \(l_i=1,u_i=N\).
+A cut at index \(i\) and value \(s\) partitions by \(p_i\le s\) or
+\(p_i\ge s+1\). On the left replace \(u_j\) by \(\min(u_j,s)\) for
+\(j\le i\), and on the right replace \(l_j\) by \(\max(l_j,s+1)\)
+for \(j\ge i\). These updates follow from sortedness. The three types of
+leaves are as follows.
+\begin{enumerate}
+\item If \(\sum_i1/u_i>b\), every member of the box exceeds the budget.
+\item A displayed word packs \(l\). Since every larger block contains a
+      smaller one, it also packs every member of the box.
+\item If \(l=u\), a listed minimizing tuple may be left for a separate
+      failure check.
+\end{enumerate}
+The checker verifies 270 trees with 21,884 cuts, 12,931 mass leaves,
+9,194 word leaves and 29 exceptional leaves. For each word it inspects
+every required subword. Every listed exception is reached, and its density
+is \(b\).
+
+To verify each exceptional failure, start with one vector of zero ages.
+For each day and each reachable vector, try each task and an idle.
+Reset the chosen task's age to zero, increase every other age by one and
+discard the vector if some age reaches its period. The age is the current
+length of the trailing run without the task. Thus induction shows that
+the surviving vectors are exactly those of valid prefixes. For each
+exception the set is empty after \(N\) steps.
+All other active lists at or below budget have a packing. Adding a
+positive reciprocal to an exceptional list would exceed the budget,
+so the equality classification includes the inactive-period case.
+\end{proof}
+
+
+\paragraph{The extra seven-day test.}
+The only plateau of \(\bad\) at which all the minimizing lists already
+fail one day earlier ends at seven days. Repeat the preceding check at
+\(N=7\) with budget \(16/15\), allowing \(1\le k\le7\). The seven trees
+in \code{seven.json} have 71 cuts, 48 mass leaves, 28 packing leaves
+and two exceptional leaves. The only active failures are \((2,3,5)\)
+and \((3,3,5,5)\). The first fails on six days and the second packs six
+days. Inactive entries do not affect either test, and the second list
+has density exactly \(16/15\). Equivalently one can test the sorted
+active lists individually, as done in \code{seven.py}. This proves the
+remaining assertion used in Corollary~\ref{cor:exact}.
+
+
+\section{A short period for every feasible list in the classification}
+\label{sec:linear}
+
+There is also a constructive consequence for perpetual schedules.
+The polynomial-period question for the three density domains of~\cite{FGOW}
+already has a linear solution in the public preprint~\cite{Linear}.
+Here we apply its reduction to a different domain. The issue is that a
+ternary fold need not preserve the last assertion of Lemma~\ref{lem:fold}.
+
+\begin{corollary}\label{cor:period}
+Let \(A\) be a nonempty list of \(k\) positive integer periods with
+\(\pot(A)\le H\). If it packs perpetually, it has a periodic packing of
+period at most \(4\,445\,280\,k\) which still works when each period is
+capped at \(7\,000\,k\).
+\end{corollary}
+\begin{proof}
+For \(k\le8\) use the integer certificates of Section~\ref{sec:fold},
+whose longest word has length 428, or repeat the single task. Every
+label occurs in one turn, so every gap is at most \(428<7000k\). For
+\(k\ge9\) take the same stopping dimension \(K\in\{8,9\}\) as in
+Section~\ref{sec:fold}. We use the rate reduction from
+\cite[Sections~3--5]{Linear} with budget \(H\),
+\(E=1/6960\) and \(f=E/k\). For clarity, its precise output before
+any base-word lookup is as follows.
+\begin{itemize}
+\item Raise each demand below \(f\) to \(f\). While the potential exceeds
+the budget, a fold of the two or three smallest rates makes a parent
+whose rate is the arity times the largest child rate. The reduction
+chooses the arity so that every such parent is at most \(48E\) and
+each path contains at most one ternary fold.
+\item Stop this part upon reaching dimension \(K\) or potential at most
+the budget. In the latter case use ordinary binary folds down to \(K\).
+\end{itemize}
+We invoke only the numerical reduction from that proof. It requires
+\(K\ge4\), initial potential at most the budget before raising rates,
+and an increase of at most \(E\). Here the increase is at most \(kf\).
+The parameter called \(L\) in those numerical steps is \(145\),
+so \(48E=1/145\). We use our own lookup argument below, independently
+of the word-length parameter in that paper's cover hypotheses. The ordinary folds produce parents of rate at
+most \(2H/8<21/100\). Thus every rate at least \(1/4\) is unchanged,
+and the five regions of Section~\ref{sec:five} still apply.
+
+The smallest advertised cutoff in the two rational tables is \(1/144\),
+strictly above \(48E\). Suppose first that the final potential is at most
+\(H\). For lookup alone, lower every rate at most \(48E\) to the current
+minimum. This preserves the minimum and does not increase potential.
+An entry above \(48E\) is either an original reciprocal or the result of
+an ordinary binary fold and hence at most twice the final minimum.
+The modified vector therefore satisfies Lemma~\ref{lem:fold}'s restriction.
+A word admitting it also admits the unmodified vector, because every
+changed rate is below every cutoff.
+
+If the potential still exceeds \(H\) at dimension \(K\), all rates
+above \(48E\) are surviving original entries. All other original entries
+were at most \(48E\), since a parent dominates every descendant.
+Use the \(K\) largest original rates for lookup. Their potential is at
+most \(H\), and they have the required integer prefix and region bounds.
+Keep the labels above \(48E\) and assign the remaining labels to the
+remaining roots in any order. Again the minimum cutoff suffices.
+
+Finally unfold cyclically, as in~\cite[Section~6]{Linear}. A parent of
+arity \(d\) and rate \(dx\) gives each child at least
+\(\lfloor\lfloor dxs\rfloor/d\rfloor=\lfloor xs\rfloor\) visits
+in every \(s\)-block. Let \(j\) be the largest number of binary folds on
+any path. All products of arities along paths divide \(3\cdot2^j\).
+After that many copies of the base word each round-robin assignment
+returns to its starting phase, by induction down the forest.
+If \(j>0\), a root above a path with \(j\) binary folds has rate at least \(2^j f\) and at most
+\(21/100\), giving \(2^j\le(21/100)\,6960k<1470k\). This bound also holds if \(j=0\).
+The length is at most \(1008\cdot3\cdot1470k\). The raised leaf rates
+give a cap of \(6960k\), which implies the stated one.
+\end{proof}
+
+
+\section{Reproducibility and scope of verification}\label{sec:checks}
+
+The accompanying archive includes the mathematical statements and proofs
+in Lean~4, the data for each finite step and separate standard-library
+Python verifiers. The starting file \code{lean/Packing.lean} imports the
+proofs and reports the axiom dependencies of the principal results.
+The project pins Lean and Mathlib to version 4.33.1. From the
+\code{lean} directory, build with \code{lake build Packing} and replay
+the local modules with \code{lake env leanchecker -v Packing}.
+
+The formal statements use lists, with a separate index for every task
+and a value outside the index range for an idle. The formalization
+proves the equivalence with packing on the integers, the effective
+compression test and the divisible case. It proves the bounds,
+monotonicity and eventual affine law of Theorem~\ref{thm:scale} by
+comparing the recurrence at two scales. The explicit cover expression
+for \(E\) is a paper deduction. The formalization also proves the complete
+classification and lifetime formulas for sorted positive lists, the
+active-window rule, the window and exact-lifetime thresholds with their
+equality cases and both sharp survival estimates. The fixed-count
+observation of Corollary~\ref{cor:count} is a paper corollary.
+Corollary~\ref{cor:period} is a separate paper consequence using
+\cite{Linear}. The offline constructor \code{construct.py} checks the
+actual cyclic or finite gaps of its output words. Its implementation
+and the short-period corollary are outside the Lean claims.
+No scheduling theorem is added as an axiom.
+
+Two verification choices are worth distinguishing. For a cyclic cutoff
+\(u/v\) the Lean checker adds \(u\) per day, subtracts \(v\) for a visit,
+and replaces a negative balance by zero. A supplied nonnegative start
+balance must bound the ending balance after one turn. All resulting
+balances must be below \(v\), or at most \(v\) at an open cutoff.
+Monotonicity permits repetition. Over any block the ending balance is at
+least \(u\) times the length minus \(v\) times its visit count, giving
+the promised demand bound. For the branch tests the formal checker uses
+integer lower bounds in a common unit, rounding down when necessary and
+carrying a strictness flag. The Python checker instead uses
+\eqref{eq:pairs} and exact fractions. Likewise the finite lifetime tests
+use the obstruction graphs in Lean and unpruned reachable sets in Python.
+The archive describes which checks use the same input words and which
+are direct reevaluations of an optimization problem.
+
+\paragraph{Contributions and review status.}
+Juan Camilo Osorio-Oviedo initiated the project, set the research and
+verification requirements and authorized release subject to those
+requirements. The lead AI agent developed the arguments, wrote the
+software and formal proofs, and drafted this text. Separate AI reviewers
+examined the proposed proofs. Human mathematical review and journal peer
+review are pending. The sources of prior results and reused periodic
+words are identified above and in the accompanying provenance note.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{FGOW}
+H.~Fujiwara, G.~Gutowski, K.~Ouchi and A.~Wolff.
+A simple computer-assisted proof of sharp density bounds for real-period
+pinwheel scheduling. \arxiv{2611.10624v2}, 2026.
+
+\bibitem{Library}
+H.~Fujiwara, G.~Gutowski, K.~Ouchi and A.~Wolff.
+\href{https://github.com/grzegorz-gutowski/pinwheel_scheduling/tree/0535c13f84b2cefc154e5d16fffe7dcf5bab845d}{Pinwheel scheduling, code and certificates}.
+Commit \code{0535c13f84b2}, 2026. See
+\code{packing\_plans/combined.txt}. MIT license.
+
+\bibitem{J}
+A.~Jalan.
+Finite horizons in pinwheel covering: How long can a failing team keep going?
+\arxiv{2612.45509v1}, 2026. See Problem~4 on p.~9.
+
+\bibitem{Visits}
+S.~Kanellopoulos, C.~Pergaminelis, M.~Kokkou, E.~Markou and A.~Pagourtzis.
+Finite pinwheel scheduling: the \(k\)-Visits problem.
+\emph{Proc. ACM--SIAM Symp. Discrete Algorithms}, 355--371, 2026.
+\doi{10.1137/1.9781611978971.16}. See also \arxiv{2507.11681v5}.
+
+\bibitem{K}
+A.~Kawamura.
+Proof of the density threshold conjecture for pinwheel scheduling.
+\emph{Proc. Natl. Acad. Sci. USA} 123(32), e2530214123, 2026.
+\doi{10.1073/pnas.2530214123}.
+Numbering follows \arxiv{2606.27104v2}. See also the
+\href{https://www.kurims.kyoto-u.ac.jp/~kawamura/pinwheel/}{author's supporting data}.
+
+\bibitem{Linear}
+\texttt{dIHlHIb}.
+\href{https://github.com/dIHlHIb/linear-pinwheel-periods/blob/44e4c22ed74df4afe5d004a94d11da750208811c/paper.pdf}{Linear periods for real pinwheel schedules}.
+Public preprint, 26 December 2026, commit \code{44e4c22ed74d}.
+See Sections~3--6 for the reduction and Section~9 for cyclic interval tests.
+
+\bibitem{T}
+\texttt{tonyfettes}, \emph{Pinwheel scheduling}, commit
+\texttt{72aeb33eac61}, 2026.
+\href{https://github.com/tonyfettes/pinwheel-scheduling/blob/72aeb33eac61fa0b56f9cccb6faed99fd698afc2/k-Visits/notes/sharp_threshold/k_visits_94.md}{Extending the exact threshold to \(k\ge94\)},
+especially the last section on the isolation radius, and
+\href{https://github.com/tonyfettes/pinwheel-scheduling/blob/72aeb33eac61fa0b56f9cccb6faed99fd698afc2/k-Visits/agda/KVisits/IsolationRadius.agda}{the accompanying Agda statement}.
+\end{thebibliography}
+\end{document}
